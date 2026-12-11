@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCCWFI employer portal</title>
+<meta name="claude:search" content="A clickable prototype of an employer portal for a caregiver workforce nonprofit. Care agencies track staff dementia training deadlines, book training seats, browse trained caregiver candidates, and join a waitlist; an admin view tracks founding partner signups. Navy sidebar app with orange buttons, teal checks, compliance chart and staff tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for care agency owners: calm, clear, trustworthy
+   IDEA a training compliance logbook: every staff member has a deadline clock
+   PICTURE the compliance chart plus the "who needs training next" list on the dashboard
+   COLOUR navy from the waitlist page, orange action, teal done, gold for due soon, red for overdue
+   TYPE Poppins 700 headings + Inter text, as on the waitlist page
+   LAYOUT navy sidebar + content on laptop; top scroll nav and one column on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1730);--panel:light-dark(#f5f7fb,#12234a);--line:light-dark(#e2e7f0,#24396a);--ink:light-dark(#10213f,#eef2fa);--mute:light-dark(#55627a,#a9b6d0);--navy:#10213f;--orange:#f28c38;--teal:light-dark(#0f9a8e,#3fd1bd);--gold:light-dark(#a86a00,#f5c542);--red:light-dark(#c2361f,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,3.4vw,40px);text-wrap:balance}
+h2{font-size:20px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.side{background:var(--navy);color:#e8edf7;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand img{flex:none;width:52px;height:auto;background:#fff;border-radius:10px;padding:4px}
+.brand b{font:700 14px/1.2 Poppins,sans-serif}
+.brand small{display:block;color:#a9b6d0;font-size:13px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{color:#dfe6f3;text-decoration:none;padding:11px 12px;border-radius:10px;font-weight:500;white-space:nowrap}
+.nav a:hover{background:#1b3160}
+.nav a[aria-current]{background:#f28c38;color:#10213f;font-weight:600}
+.role{margin-top:auto;padding:12px;border-top:1px solid #24396a}
+.role label{font-size:13px;color:#a9b6d0;display:block;margin-bottom:6px}
+select,input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.side select{width:100%;background:#1b3160;color:#fff;border-color:#2b4479}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;width:100%}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+.head p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--orange);color:#10213f;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;min-height:40px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi b{display:block;font:700 clamp(28px,3vw,36px)/1.1 Poppins,sans-serif;margin:4px 0}
+.kpi small{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card>p{color:var(--mute);margin:6px 0 12px;font-size:14px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .who{flex:1}
+.list .who small{display:block;color:var(--mute);font-size:13px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.p-ok{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+.p-soon{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.p-late{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.p-track{background:color-mix(in srgb,var(--mute) 15%,transparent);color:var(--mute)}
+.p-sch{background:color-mix(in srgb,var(--orange) 18%,transparent);color:light-dark(#9a4a06,#ffb27a)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tools input{flex:1 1 220px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--teal)}
+.nw{white-space:nowrap}
+.sess{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.date{text-align:center;width:64px}
+.date b{display:block;font:700 30px/1 Poppins,sans-serif}
+.date span{font-size:13px;color:var(--mute)}
+.seats{height:8px;background:var(--line);border-radius:9px;margin-top:8px;max-width:260px}
+.seats i{display:block;height:100%;background:var(--teal);border-radius:9px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cand{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.cand h3{font-size:18px}
+.cand p{margin:0;color:var(--mute);font-size:14px}
+.cand .btn{margin-top:auto}
+.hundred{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:12px 0}
+.hundred i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.hundred i.on{background:var(--orange)}
+.bar{height:12px;background:var(--line);border-radius:9px;margin:10px 0 4px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--teal)}
+/* waitlist landing, from the approved design */
+.land{background:#10213f;color:#fff;margin:calc(-1*clamp(20px,3vw,40px)) calc(-1*max(4vw,16px));padding:clamp(36px,6vw,80px) max(5vw,16px);min-height:100%}
+.land .in{max-width:760px;margin:0 auto}
+.land .eb{color:#f5c542;font-weight:600;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+.land h1{font-size:clamp(34px,5vw,56px);font-weight:800;margin:18px 0 22px;color:#fff}
+.land .lead{color:#d5dcea;font-size:18px;margin:0 0 22px}
+.land ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:14px}
+.land li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;font-size:17px}
+.land li svg{margin-top:4px}
+.land form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.land label{font-size:14px;font-weight:600;color:#d5dcea;display:block;margin-bottom:6px}
+.land input,.land select{width:100%;background:#fff;color:#10213f;border:0;height:54px}
+.land .btn{height:54px;font:700 18px Poppins,sans-serif;align-self:end}
+.land .note{color:#f5c542;margin-top:20px}
+.land .done{background:#1b3160;border-radius:14px;padding:20px;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(6,14,30,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.box{background:var(--bg);border-radius:16px;padding:22px;width:min(460px,100%);max-height:90vh;overflow:auto}
+.box label.ck{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.box input[type=checkbox]{width:20px;height:20px;min-height:0}
+.row{display:flex;gap:10px;justify-content:end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10213f;color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;z-index:10;max-width:90vw}
+.toast[hidden]{display:none}
+.sample{font-size:13px;color:var(--mute);margin-top:28px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;padding:10px 12px;z-index:5;flex-direction:row;align-items:center;gap:8px}.brand{padding:0}.brand b,.brand small{display:none}.brand img{width:40px}.nav{flex-direction:row;overflow-x:auto}.nav{flex:1 1 auto}.nav a{flex:none;padding:9px 11px;font-size:15px}.role{flex:none}.role{margin:0;padding:0;border:0}.role label{display:none}.side select{width:auto;max-width:120px;font-size:14px}.land form{grid-template-columns:minmax(0,1fr)}.sess{grid-template-columns:auto minmax(0,1fr)}.sess .btn{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.bar i,.seats i,.kpi b{transition:width .4s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="mark.png" alt="TCCWFI logo"><div><b>Treasure Coast Caregiver Workforce</b><small>Employer portal</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="role"><label for="role">Viewing as</label>
+      <select id="role"><option value="emp">Employer: Harbor Light Home Care</option><option value="admin">Foundation admin</option></select></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt"></h2><div id="mb"></div><div class="row"><button class="btn ghost" id="mx">Cancel</button><button class="btn" id="mok">Confirm</button></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const DAY=864e5, today=new Date(); today.setHours(0,0,0,0);
+const add=(d,n)=>new Date(d.getTime()+n*DAY);
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODS=['Understanding dementia (basic, 1 hr)','Calm communication and redirection','Behaviors as messages','Safety, medication awareness and caregiver wellness'];
+// Sample staff: name, role, days since hire, modules done
+const STAFF0=[['Maria Delgado','Direct caregiver',410,4],['James Whitfield','Direct caregiver',22,0],['Keisha Brown','Direct caregiver',190,2],['Tom Nguyen','Scheduler',45,0],['Angela Russo','Direct caregiver',260,4],['Darnell Price','Direct caregiver',12,1],['Linda Carver','Direct caregiver',205,1],['Rosa Martinez','Direct caregiver',95,1],['Paul Jensen','Office manager',300,1],['Shanice Ward','Direct caregiver',150,3],['Evelyn Ortiz','Direct caregiver',35,0],['Michael Grant','Direct caregiver',520,4],['Tasha Lewis','Direct caregiver',60,1],['Hector Alvarez','Direct caregiver',8,0],['Brenda Cole','Direct caregiver',230,2],['Samuel Okafor','Direct caregiver',380,4],['Grace Kim','Direct caregiver',120,4],['Debra Hill','Driver',15,0]];
+const CANDS=[['Alicia R.','Port St. Lucie','HHA','Days, weekends',4],['Marcus T.','Fort Pierce','CNA','Nights',4],['Jasmine W.','Stuart','No license yet','Days',3],['Peter L.','Vero Beach','CNA','Days, evenings',4],['Yolanda S.','Port St. Lucie','HHA','Live-in',4],['Kevin M.','Jensen Beach','No license yet','Weekends',2]];
+const SIGN0=[['Seaside Assisted Living','ALF','Stuart',40],['Sunrise Adult Day Center','Adult day','Fort Pierce',33],['Harbor Light Home Care','Home care','Port St. Lucie',29],['Palm Grove Memory Care','ALF','Vero Beach',21],['Gentle Hands Home Care','Home care','Port St. Lucie',12],['Riverbend Senior Living','ALF','Jensen Beach',5]];
+const KEY='tccwfi-proto-v1';
+let st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.staff) st={staff:STAFF0.map(([n,r,d,m],i)=>({id:'s'+i,n,r,hire:-d,m,sch:null})),req:[],booked:{},signups:SIGN0.map(([o,t,c,d],i)=>({id:'w'+i,o,t,c,at:-d,mail:'sample'})),role:'emp'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// Rule used for deadlines (confirm against current Florida law before launch)
+const BASIC=30, ADV=213;
+function status(s){
+  const hire=add(today,s.hire), direct=s.r==='Direct caregiver', need=direct?4:1;
+  if(s.m>=need) return {k:'ok',t:'Complete',due:null};
+  const due=add(hire,s.m<1?BASIC:ADV), left=Math.round((due-today)/DAY);
+  if(s.sch) return {k:'sch',t:'Booked '+fmt(new Date(s.sch)),due,left};
+  if(left<0) return {k:'late',t:-left+' days overdue',due,left};
+  if(left<=30) return {k:'soon',t:'Due in '+left+' days',due,left};
+  return {k:'track',t:'Due '+fmt(due),due,left};
+}
+// Upcoming sessions: next 6 Tue/Thu after today
+const SESS=[];{let d=add(today,1);const topics=[0,1,2,3,0,1];while(SESS.length<6){if(d.getDay()===2||d.getDay()===4){const i=SESS.length;SESS.push({id:'c'+i,d,mod:topics[i],cap:12,taken:[9,5,11,3,7,2][i],where:i%2?'Fort Pierce training room':'Port St. Lucie training room',time:i%2?'5:30 to 6:30 PM':'9:00 to 10:00 AM'})}d=add(d,1)}}
+const VIEWS={emp:[['overview','Dashboard'],['staff','Staff training'],['sessions','Training calendar'],['pipeline','Hire caregivers'],['waitlist','Waitlist page']],admin:[['admin','Foundation overview'],['waitlist','Waitlist page']]};
+const $=id=>document.getElementById(id), main=$('main');
+const pill=s=>`<span class="pill p-${s.k}">${esc(s.t)}</span>`;
+const dots=m=>`<span class="dots" aria-label="${m} of 4 modules">${[0,1,2,3].map(i=>`<i class="${i<m?'on':''}"></i>`).join('')}</span>`;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3200)}
+let onOk=null;
+function modal(title,body,ok,label='Confirm'){$('mt').textContent=title;$('mb').innerHTML=body;$('mok').textContent=label;onOk=ok;$('modal').hidden=false;$('mok').focus()}
+const close=()=>{$('modal').hidden=true;onOk=null};
+$('mx').onclick=close;$('mok').onclick=()=>{if(onOk&&onOk()!==false)close()};
+$('modal').onclick=e=>{if(e.target.id==='modal')close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function overview(){
+  const rows=st.staff.map(s=>({s,x:status(s)}));
+  const ok=rows.filter(r=>r.x.k==='ok').length, late=rows.filter(r=>r.x.k==='late').length, soon=rows.filter(r=>r.x.k==='soon').length;
+  const pct=Math.round(ok/rows.length*100), hrs=rows.reduce((a,r)=>a+r.s.m,0);
+  const next=rows.filter(r=>r.x.k!=='ok'&&r.x.k!=='track').sort((a,b)=>(a.x.left??0)-(b.x.left??0)).slice(0,6);
+  main.innerHTML=`<div class="head"><div><h1>${pct}% of your team has met Florida dementia training rules</h1><p>${late} staff are overdue and ${soon} are due in the next 30 days. Book seats now so nobody misses a deadline.</p></div><button class="btn" id="bookAll">Book seats for staff who need training</button></div>
+  <div class="kpis">
+    <div class="kpi"><span>Fully trained</span><b>${ok} of ${rows.length}</b><small>Up from ${Math.max(pct-4,0)}% last month</small></div>
+    <div class="kpi"><span>Overdue</span><b style="color:var(--red)">${late}</b><small>Past the legal deadline</small></div>
+    <div class="kpi"><span>Due in 30 days</span><b style="color:var(--gold)">${soon}</b><small>Book this month</small></div>
+    <div class="kpi"><span>Training hours done</span><b>${hrs}</b><small>Across all staff</small></div></div>
+  <div class="grid2"><div class="card"><h2>Compliance is climbing month by month</h2><p>Share of staff who met their training rule, last 6 months</p><div class="fig"><svg id="chart" role="img" aria-label="Line chart of staff compliance by month"></svg></div></div>
+  <div class="card"><h2>Who needs training next</h2><p>Sorted by deadline</p><ul class="list">${next.map(r=>`<li><div class="who">${esc(r.s.n)}<small>${esc(r.s.r)} · ${r.s.m} of ${r.s.r==='Direct caregiver'?4:1} done</small></div>${pill(r.x)}</li>`).join('')||'<li>Everyone is on track.</li>'}</ul><button class="btn ghost" style="margin-top:12px" onclick="location.hash='staff'">See all staff</button></div></div>
+  <p class="sample">Sample data for the prototype. Deadline rule shown: 1 hour basic training within 30 days of hire, plus 3 more hours for direct caregivers within 7 months. Confirm against current Florida law before launch.</p>`;
+  const s=$('chart'), vals=[22,17,13,8,4,0].map(d=>Math.max(pct-d,0));
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=40,R=16,T=20,B=28,w=W-L-R,h=H-T-B;
+    const x=i=>L+i*w/(vals.length-1), y=v=>T+h-(v/100)*h;
+    const mo=vals.map((_,i)=>{const d=new Date(today.getFullYear(),today.getMonth()-5+i,1);return d.toLocaleDateString('en-US',{month:'short'})});
+    const pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    s.innerHTML=[0,50,100].map(g=>`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end">${g}%</text>`).join('')+
+    `<polygon points="${L},${y(0)} ${pts} ${x(vals.length-1)},${y(0)}" fill="var(--teal)" opacity=".14"/><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="3"/>`+
+    vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===vals.length-1?6:3.5}" fill="var(--teal)"/>`+(W>=520||i%2===1?`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${mo[i]}</text>`:'')).join('')+
+    `<text x="${x(vals.length-1)-10}" y="${y(pct)-12}" text-anchor="end" style="font-weight:600;fill:var(--ink)">${pct}% now</text>`};
+  view.ro=new ResizeObserver(draw);view.ro.observe(s);
+  $('bookAll').onclick=()=>bookFor(null);
+}
+function staffView(){
+  main.innerHTML=`<div class="head"><div><h1>Staff training</h1><p>Each person's modules, deadline and booking. Click a row's button to book a seat.</p></div><button class="btn" id="addStaff">Add new hire</button></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search by name" aria-label="Search staff"><select id="f" aria-label="Filter by status"><option value="">All statuses</option><option value="late">Overdue</option><option value="soon">Due soon</option><option value="sch">Booked</option><option value="track">On track</option><option value="ok">Complete</option></select></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Hired</th><th>Modules</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>`;
+  const render=()=>{const q=$('q').value.toLowerCase(),f=$('f').value;
+    const rows=st.staff.map(s=>({s,x:status(s)})).filter(r=>r.s.n.toLowerCase().includes(q)&&(!f||r.x.k===f));
+    $('tb').innerHTML=rows.map(({s,x})=>`<tr><td data-l="Name"><b>${esc(s.n)}</b></td><td data-l="Role">${esc(s.r)}</td><td data-l="Hired" class="nw">${fmt(add(today,s.hire))}</td><td data-l="Modules">${dots(s.m)}</td><td data-l="Status">${pill(x)}</td><td data-l="">${x.k==='ok'?'':x.k==='sch'?`<button class="btn ghost sm" data-un="${s.id}">Cancel seat</button>`:`<button class="btn sm" data-book="${s.id}">Book seat</button>`}</td></tr>`).join('')||'<tr><td colspan="6">No staff match.</td></tr>'};
+  $('q').oninput=render;$('f').onchange=render;render();
+  $('tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.book)bookFor([b.dataset.book]);
+    if(b.dataset.un){const s=st.staff.find(z=>z.id===b.dataset.un);s.sch=null;save();render();toast('Seat cancelled for '+s.n)}};
+  $('addStaff').onclick=()=>modal('Add a new hire',`<p style="color:var(--mute);margin-top:6px">We start their 30-day clock from the hire date.</p><label for="nn">Full name</label><input id="nn" style="width:100%;margin:6px 0 12px"><label for="nr">Role</label><select id="nr" style="width:100%;margin-top:6px"><option>Direct caregiver</option><option>Scheduler</option><option>Office manager</option><option>Driver</option></select>`,()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return false}st.staff.unshift({id:'s'+Date.now(),n,r:$('nr').value,hire:0,m:0,sch:null});save();staffView();toast(n+' added. Basic training is due in 30 days.')},'Add');
+}
+function bookFor(ids){
+  const need=st.staff.filter(s=>{const k=status(s).k;return k!=='ok'&&k!=='sch'});
+  const pick=ids||need.map(s=>s.id);
+  const open=SESS.filter(c=>c.cap-c.taken-(st.booked[c.id]||0)>0);
+  modal('Book training seats',`<label for="ss" style="display:block;margin:10px 0 6px">Session</label><select id="ss" style="width:100%">${open.map(c=>`<option value="${c.id}">${c.d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}, ${c.time}: ${esc(MODS[c.mod])}</option>`).join('')}</select><p style="margin:14px 0 4px;font-weight:600">Staff</p>${need.map(s=>`<label class="ck"><input type="checkbox" value="${s.id}" ${pick.includes(s.id)?'checked':''}>${esc(s.n)} <span style="margin-left:auto">${pill(status(s))}</span></label>`).join('')||'<p>Nobody needs a seat right now.</p>'}`,()=>{
+    const c=SESS.find(z=>z.id===$('ss').value),ch=[...document.querySelectorAll('#mb input:checked')].map(i=>i.value),left=c.cap-c.taken-(st.booked[c.id]||0);
+    if(!ch.length)return false; const n=Math.min(ch.length,left);
+    ch.slice(0,n).forEach(id=>{st.staff.find(s=>s.id===id).sch=+c.d});st.booked[c.id]=(st.booked[c.id]||0)+n;save();route();
+    toast(n+' seat'+(n>1?'s':'')+' booked for '+fmt(c.d)+(n<ch.length?'. Session full: book the rest in another session.':'. We email each person a reminder.'))},'Book seats');
+}
+function sessions(){
+  main.innerHTML=`<div class="head"><div><h1>Training calendar</h1><p>In-person, hands-on sessions taught by our nurse educator (MSN-RN, Dementia-BC). Each session is one hour and covers one module.</p></div></div>
+  <div>${SESS.map(c=>{const t=c.taken+(st.booked[c.id]||0),left=c.cap-t;return `<div class="sess"><div class="date"><span>${c.d.toLocaleDateString('en-US',{weekday:'short'})}</span><b>${c.d.getDate()}</b><span>${c.d.toLocaleDateString('en-US',{month:'short'})}</span></div><div><h2>Module ${c.mod+1}: ${esc(MODS[c.mod])}</h2><div style="color:var(--mute);font-size:14px">${c.time} · ${c.where}</div><div class="seats"><i style="width:${t/c.cap*100}%"></i></div><small style="color:var(--mute)">${left>0?left+' of '+c.cap+' seats open':'Full'}${st.booked[c.id]?' · '+st.booked[c.id]+' booked by you':''}</small></div><button class="btn sm" ${left>0?'':'disabled'} data-s="${c.id}">Book seats</button></div>`}).join('')}</div>
+  <p class="sample">Sample schedule for the prototype.</p>`;
+  main.onclick=e=>{const b=e.target.closest('[data-s]');if(b){bookFor(null);setTimeout(()=>{const s=$('ss');if(s)s.value=b.dataset.s})}};
+}
+function pipeline(){
+  main.innerHTML=`<div class="head"><div><h1>Hire trained caregivers</h1><p>Candidates from our training program who want work on the Treasure Coast. Request an interview and we connect you within 2 business days.</p></div></div>
+  <div class="cands">${CANDS.map(([n,c,l,a,m],i)=>{const r=st.req.includes(i);return `<div class="cand"><h3>${esc(n)}</h3><p>${esc(c)} · ${esc(l)}</p><p>Available: ${esc(a)}</p><div style="display:flex;align-items:center;gap:10px">${dots(m)}<small style="color:var(--mute)">${m===4?'Dementia training complete':m+' of 4 modules'}</small></div><button class="btn ${r?'ghost':''} sm" data-c="${i}">${r?'Interview requested':'Request interview'}</button></div>`}).join('')}</div>
+  <p class="sample">Sample candidates for the prototype. Real profiles show only what each candidate agrees to share.</p>`;
+  main.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c;
+    if(st.req.includes(i)){st.req=st.req.filter(z=>z!==i);toast('Request withdrawn')}else{st.req.push(i);toast('Request sent. We will call you within 2 business days.')}save();pipeline()};
+}
+const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2ec4a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+function waitlist(){
+  const n=st.signups.length;
+  main.innerHTML=`<section class="land"><div class="in"><div class="eb">Treasure Coast Caregiver Workforce Foundation</div>
+  <h1>Dementia-trained staff who stay calm and stay on the job.</h1>
+  <p class="lead">For Florida home care agencies, assisted living communities, and adult day centers on the Treasure Coast.</p>
+  <ul><li>${CHECK}<span>Hands-on dementia care training taught by a nurse educator (MSN-RN, Dementia-BC), not a generic video library.</span></li><li>${CHECK}<span>Built for Florida care teams and the state's dementia training rules.</span></li><li>${CHECK}<span>First access to our pipeline of trained caregivers when you need to hire.</span></li></ul>
+  <div id="wl"><form id="wf" novalidate>
+   <div><label for="we">Work email</label><input id="we" type="email" placeholder="you@youragency.com" autocomplete="email" required></div>
+   <div><label for="wo">Organization</label><input id="wo" placeholder="Agency or community name" required></div>
+   <div><label for="wt">Type</label><select id="wt"><option>Home care</option><option>ALF</option><option>Adult day</option><option>Memory care</option><option>Other</option></select></div>
+   <button class="btn" type="submit">Join the waitlist</button></form>
+   <p id="werr" style="color:#ffb3a3;min-height:1.5em;margin:8px 0 0"></p></div>
+  <p class="note">The first 100 employers get founding-partner pricing and a free 30-minute staff training planning call. ${Math.max(100-n,0)} founding spots left.</p></div></section>`;
+  $('wf').onsubmit=e=>{e.preventDefault();const m=$('we').value.trim(),o=$('wo').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('werr').textContent='Please enter a valid work email.';$('we').focus();return}
+    if(!o){$('werr').textContent='Please enter your organization.';$('wo').focus();return}
+    st.signups.unshift({id:'w'+Date.now(),o,t:$('wt').value,c:'',at:0,mail:m});save();
+    $('wl').innerHTML=`<div class="done"><h2 style="color:#fff">You are on the list as founding partner #${st.signups.length}.</h2><p style="color:#d5dcea;margin:8px 0 0">Next step: we email ${esc(m)} within 2 business days to book your free 30-minute planning call.</p></div>`};
+}
+function admin(){
+  const n=st.signups.length, spon=37, req=st.req.length;
+  const by={};st.signups.forEach(s=>by[s.t]=(by[s.t]||0)+1);
+  main.innerHTML=`<div class="head"><div><h1>${n} of 100 founding partner spots are filled</h1><p>Waitlist signups, employer demand and the 100 Founding Champions campaign in one place.</p></div><button class="btn ghost" id="reset">Reset prototype data</button></div>
+  <div class="kpis"><div class="kpi"><span>Founding partners</span><b>${n}</b><small>${100-n} spots left</small></div><div class="kpi"><span>Caregivers sponsored</span><b>${spon}</b><small>Goal: 100 future caregivers</small></div><div class="kpi"><span>In training now</span><b>24</b><small>Current cohort</small></div><div class="kpi"><span>Interview requests</span><b>${req}</b><small>From employers this month</small></div></div>
+  <div class="grid2"><div class="card"><h2>Founding partner spots</h2><p>Each square is one of the first 100 employers</p><div class="hundred" aria-label="${n} of 100 filled">${Array.from({length:100},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
+   <h2 style="margin-top:18px">100 Founding Champions for 100 Future Caregivers</h2><div class="bar"><i style="width:${spon}%"></i></div><small style="color:var(--mute)">${spon} sponsored · ${100-spon} to go</small></div>
+   <div class="card"><h2>Signups by type</h2><p>Who is joining the waitlist</p>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<div style="display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:10px;align-items:center;margin:8px 0"><span>${esc(t)}</span><div class="bar" style="margin:0"><i style="width:${c/n*100}%;background:var(--orange)"></i></div><b style="text-align:right">${c}</b></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:16px"><h2>Latest signups</h2><div class="scroll"><table class="stack"><thead><tr><th>Organization</th><th>Type</th><th>City</th><th>Joined</th><th>Next step</th></tr></thead><tbody>${st.signups.slice(0,10).map(s=>`<tr><td data-l="Organization"><b>${esc(s.o)}</b></td><td data-l="Type">${esc(s.t)}</td><td data-l="City">${esc(s.c||'Not given')}</td><td data-l="Joined" class="nw">${s.at===0?'Today':fmt(add(today,-s.at))}</td><td data-l="Next step">${s.at>14?'<span class="pill p-ok">Call done</span>':'<span class="pill p-soon">Book planning call</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  <p class="sample">Sample figures for the prototype. New waitlist signups from the Waitlist page appear here and are kept in this browser only.</p>`;
+  $('reset').onclick=()=>modal('Reset prototype data','<p>This clears bookings, requests and new signups in this browser.</p>',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()},'Reset');
+}
+const view={overview,staff:staffView,sessions,pipeline,waitlist,admin};
+function route(){
+  if(view.ro){view.ro.disconnect();view.ro=null}main.onclick=null;
+  const list=VIEWS[st.role];let h=location.hash.slice(1);
+  if(!list.some(v=>v[0]===h))h=list[0][0];
+  $('nav').innerHTML=list.map(([k,t])=>`<a href="#${k}" ${k===h?'aria-current="page"':''}>${t}</a>`).join('');
+  view[h]();window.scrollTo(0,0);
+}
+$('role').value=st.role;
+$('role').onchange=e=>{st.role=e.target.value;save();location.hash=VIEWS[st.role][0][0];route()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
